@@ -1,0 +1,58 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+src-tauri/target/
+
+# Local toolchain downloads (not part of the source tree)
+releases/build-tools/
+releases/nsis-3.13/
+releases/nsis-3.13.zip
+
+# Packaged installers and portable builds stay local; publish them as release assets.
+releases/*
+!releases/README.txt
+
+# Local design drafts and development screenshots
+assets/icon-v*.png
+assets/*preview*.png
+
+# Test and tooling artefacts
+test-results/
+playwright-report/
+*.log
+*.tsbuildinfo
+
+# Clipboard history, image blobs and local backups must never enter source control.
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.zip
+**/blobs/
+**/backups/
+
+# Rust
+**/*.rs.bk
+src-tauri/gen/schemas/
+
+# OS and editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Secrets and local signing material — never commit these
+*.pfx
+*.pvk
+*.snk
+*.key
+*.pem
+secrets/
+signing/
+.env
+.env.*

@@ -1,0 +1,19 @@
+{
+  "identifier": "desktop",
+  "description": "Local desktop windows",
+  "windows": ["main", "popup"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-hide",
+    "core:window:allow-show",
+    "core:window:allow-set-focus",
+    "core:window:allow-unminimize",
+    "core:event:default",
+    "autostart:default",
+    "dialog:allow-open",
+    "dialog:allow-save"
+  ]
+}

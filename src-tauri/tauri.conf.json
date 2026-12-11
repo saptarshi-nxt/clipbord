@@ -1,0 +1,77 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Clipbord",
+  "version": "1.0.1",
+  "identifier": "app.clipbord.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Clipbord",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 1000,
+        "minHeight": 640,
+        "visible": false,
+        "decorations": false,
+        "backgroundColor": "#0F1115"
+      },
+      {
+        "label": "popup",
+        "title": "Clipbord Quick Paste",
+        "url": "index.html?popup=1",
+        "width": 560,
+        "height": 480,
+        "resizable": false,
+        "visible": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "backgroundColor": "#0F1115"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'",
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$APPLOCALDATA/app.clipbord.desktop/blobs/*",
+          "$APPLOCALDATA/app.clipbord.desktop/blobs/**"
+        ]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "Saptarshi Ghosh",
+    "copyright": "\u00a9 2026 Saptarshi Ghosh",
+    "category": "Utility",
+    "shortDescription": "A private, local Windows clipboard manager.",
+    "longDescription": "Clipbord keeps a searchable history of everything you copy on this Windows device. Text, links, code, colours, files and images are captured, classified automatically and stored locally in SQLite. Nothing leaves the machine: no account, no cloud, no telemetry. Includes Windows OCR for searchable screenshots, an AES-256-GCM vault for sensitive clips, zip backup and a global quick-paste shortcut.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false
+      },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+.code-preview { --code-comment: #939db0; --code-keyword: #c4a5ff; --code-string: #a0d5ad; --code-number: #edc18c; --code-title: #8ecbff; --code-variable: #e6a4bb; }
+[data-theme="light"] .code-preview { --code-comment: #687283; --code-keyword: #7640ad; --code-string: #246a45; --code-number: #97591e; --code-title: #175f9f; --code-variable: #a32f5a; }
+.code-preview-toolbar { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); color: var(--muted); }
+.code-preview-toolbar select { min-width: 0; max-width: 170px; padding: 4px 6px; font-size: 10.5px; }
+.code-preview-toolbar > span { margin-left: auto; white-space: nowrap; font-size: 10px; }
+.code-preview-toolbar button { flex-shrink: 0; width: 26px; height: 26px; padding: 0; color: var(--muted); }
+.code-preview-toolbar button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); }
+.code-preview-source { margin: 0; max-height: 250px; overflow: auto; font: 12px/1.8 "JetBrains Mono", monospace; tab-size: 4; white-space: pre; word-break: normal; color: var(--text); }
+.code-preview-wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-preview-source code { font: inherit; }
+.code-preview-note { color: var(--muted); font-size: 10px; line-height: 1.6; margin-top: 10px; }
+.code-preview .hljs-comment, .code-preview .hljs-quote, .code-preview .hljs-doctag { color: var(--code-comment); font-style: italic; }
+.code-preview .hljs-keyword, .code-preview .hljs-selector-tag, .code-preview .hljs-literal, .code-preview .hljs-built_in { color: var(--code-keyword); }
+.code-preview .hljs-string, .code-preview .hljs-regexp, .code-preview .hljs-template-tag, .code-preview .hljs-selector-class { color: var(--code-string); }
+.code-preview .hljs-number, .code-preview .hljs-symbol, .code-preview .hljs-bullet { color: var(--code-number); }
+.code-preview .hljs-title, .code-preview .hljs-type, .code-preview .hljs-section, .code-preview .hljs-name { color: var(--code-title); }
+.code-preview .hljs-attr, .code-preview .hljs-attribute, .code-preview .hljs-variable, .code-preview .hljs-meta, .code-preview .hljs-selector-id { color: var(--code-variable); }
+.code-preview .hljs-addition { color: var(--code-string); }
+.code-preview .hljs-deletion { color: var(--code-variable); }

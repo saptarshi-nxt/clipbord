@@ -1,0 +1,179 @@
+
+/* ==========================================================================
+   SCROLLBARS — transparent track, violet thumb
+   Firefox uses the standard properties; WebKit/Chromium (which is what the
+   WebView2 shell is) uses the ::-webkit- pseudo-elements. Both are set so the
+   scrollbar looks identical wherever the app runs.
+   ========================================================================== */
+
+* { scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-track-piece,
+::-webkit-scrollbar-corner { background: transparent; border: 0; }
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--thumb);
+  border-radius: 999px;
+  /* Inset the thumb so the transparent track reads as padding. */
+  border: 3px solid transparent;
+  background-clip: content-box;
+  min-height: 36px;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--thumb-hover); background-clip: content-box; }
+::-webkit-scrollbar-thumb:active { background-color: var(--accent); background-clip: content-box; }
+::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+
+/* Quieter thumbs inside dense inner panes. */
+.scroll-quiet::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-quiet::-webkit-scrollbar-thumb { border-width: 2px; }
+
+/* ==========================================================================
+   LAYOUT — consistent padding and gaps
+   ========================================================================== */
+
+.sidebar { padding: 0 var(--sp-3) var(--sp-3); }
+/* The brand block is compact so the folder list starts high in the panel, and
+   carries a full-bleed separator beneath it. Negative margins let the rule span
+   the sidebar's full width while the content keeps its padding. */
+.brand {
+  display: flex; align-items: center; gap: var(--sp-2);
+  margin: 0 calc(var(--sp-3) * -1) var(--sp-3);
+  padding: var(--sp-3) var(--sp-3);
+  border-bottom: 1px solid var(--border);
+}
+.brand img { width: 30px; height: 30px; }
+.brand strong { font-size: 15px; }
+.sidebar nav { display: flex; flex-direction: column; gap: 1px; margin-right: calc(var(--sp-3) * -1); padding-right: var(--sp-3); }
+.sidebar-bottom { display: flex; flex-direction: column; gap: 1px; padding-top: var(--sp-2); }
+
+.nav-item { padding: 6px var(--sp-3); gap: 9px; border-radius: var(--radius-sm); font-size: 12.5px; }
+/* Section captions sit tight to their group so more folders fit above the fold. */
+.nav-caption {
+  display: flex; align-items: center; gap: var(--sp-2);
+  /* Left-aligned with the folder labels below it, not centred. */
+  text-align: left;
+  margin: var(--sp-3) var(--sp-2) 2px;
+  padding: 0 2px;
+}
+.nav-caption-label {
+  font-size: 10px; letter-spacing: .6px; text-transform: uppercase;
+  color: var(--muted); text-align: left; flex: 0 1 auto;
+}
+.auto-badge {
+  margin-left: auto; flex-shrink: 0;
+  padding: 1px 6px; border-radius: 999px;
+  font-size: 9px; font-weight: 600; letter-spacing: .5px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.nav-caption button { width: 20px; height: 20px; padding: 0; flex-shrink: 0; }
+
+/* Content pane: match the top inset to the shared horizontal panel inset. */
+.content-pane { display: flex; flex-direction: column; min-width: 0; }
+.content-heading { padding: var(--pad-panel) var(--pad-panel) var(--sp-3); gap: var(--sp-3); }
+.search-line { margin: 0 var(--pad-panel) var(--sp-3); gap: var(--sp-2); padding: 0 var(--sp-3); }
+.list-toolbar { padding: 0 var(--pad-panel) var(--sp-2); font-size: 11.5px; }
+/* Give the first row the same breathing room above it as on either side. */
+.clip-list { padding: var(--pad-panel) var(--pad-panel) var(--sp-3); gap: var(--gap-row); }
+.clip-row { padding: var(--pad-row); gap: 10px; border-radius: var(--radius); }
+.clip-icon { width: 28px; height: 28px; border-radius: var(--radius-sm); }
+.clip-thumb { width: 28px; height: 28px; border-radius: var(--radius-sm); }
+.clip-body { gap: 4px; }
+.clip-actions { gap: 2px; }
+.clip-actions button { width: var(--icon-btn); height: var(--icon-btn); }
+.empty-state { padding: var(--sp-7) var(--pad-panel); gap: var(--sp-3); }
+.content-footer {
+  padding: var(--sp-3) var(--pad-panel); gap: var(--sp-2);
+  border-top: 1px solid var(--border); font-size: 11.5px; color: var(--muted);
+  display: flex; align-items: center;
+}
+.content-footer .footer-right { margin-left: auto; }
+
+/* Preview panel: pulled in from the right edge and given a defined surface. */
+.preview-pane {
+  width: 336px; flex-shrink: 0; display: flex; flex-direction: column;
+  background: var(--surface); border-left: 1px solid var(--border);
+  padding: var(--sp-5) var(--pad-panel) var(--sp-4); gap: var(--sp-4);
+  margin-right: var(--sp-2);
+}
+.preview-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 10px; letter-spacing: .7px; text-transform: uppercase; color: var(--muted);
+  padding: 0 0 var(--sp-2); text-align: left; border-bottom: 1px solid var(--border);
+}
+.preview-empty { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); padding: var(--sp-6) var(--sp-3); text-align: center; }
+.preview-symbol { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-lg); background: var(--elevated); color: var(--accent); }
+.preview-tips { margin-top: auto; padding-top: var(--sp-3); border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: var(--sp-2); font-size: 11.5px; color: var(--muted); }
+.preview-body { display: flex; flex-direction: column; gap: var(--sp-4); flex: 1; min-height: 0; overflow-y: auto; padding-right: 2px; }
+.preview-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.preview-actions button { height: var(--control-h); padding: 0 var(--sp-3); font-size: 11.5px; gap: var(--sp-2); }
+.preview-content { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); max-height: 340px; overflow: auto; padding: var(--sp-3); }
+.preview-meta { display: flex; flex-direction: column; gap: var(--sp-1); padding-top: var(--sp-3); border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+.preview-meta strong { display: inline-block; min-width: 56px; color: var(--text); font-weight: 500; }
+
+.colour-preview { margin: 0; }
+.colour-preview-swatch {
+  position: relative; height: 132px; overflow: hidden; border-radius: var(--radius-sm);
+  background: conic-gradient(var(--surface) 25%, var(--border) 0 50%, var(--surface) 0 75%, var(--border) 0);
+  background-size: 16px 16px;
+}
+.colour-preview-swatch > span { position: absolute; inset: 0; }
+.colour-preview figcaption { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) 0 0; }
+.colour-preview figcaption svg { color: var(--muted); flex-shrink: 0; }
+.colour-preview code { font: 12px/1.5 "JetBrains Mono", monospace; color: var(--text); overflow-wrap: anywhere; }
+
+/* Denser surfaces share one internal rhythm. */
+.settings-card, .transform-panel { padding: var(--sp-4); border-radius: var(--radius-lg); }
+.settings-card h2 { margin-bottom: var(--sp-3); }
+.settings-pane { padding: 0 var(--pad-panel) var(--sp-5); gap: var(--sp-3); }
+.setting-row { padding: var(--sp-3) 0; gap: var(--sp-4); }
+.setting-row:first-of-type { padding-top: 0; }
+.transform-head { gap: var(--sp-2); }
+.transform-grid { gap: 5px; }
+.transform-grid button { padding: 5px var(--sp-2); }
+.transform-out { margin-top: var(--sp-3); padding-top: var(--sp-3); }
+
+/* Toast and modals share the panel inset. */
+.toast { top: 52px; right: var(--sp-5); padding: var(--sp-3) var(--sp-4); gap: var(--sp-2); border-radius: var(--radius); box-shadow: var(--shadow); }
+.modal-backdrop { padding: var(--sp-6); }
+
+.primary { background: var(--accent); color: #fff; }
+.primary:hover { background: var(--accent-hover); }
+.danger:hover { background: #7a2f2f; color: #fff; }
+
+/* ==========================================================================
+   FOLDER CREATION DIALOG — replaces the native window.prompt
+   ========================================================================== */
+
+.dialog-backdrop {
+  position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center;
+  background: rgba(8,10,16,.62); backdrop-filter: blur(3px); padding: var(--sp-6);
+}
+.dialog {
+  width: 100%; max-width: 420px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow); padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-4);
+}
+.dialog-head { display: flex; align-items: center; gap: var(--sp-3); }
+.dialog-head-icon {
+  width: 38px; height: 38px; flex-shrink: 0; border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+.dialog-head h2 { font-size: 14px; }
+.dialog-head p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.dialog-field { display: flex; flex-direction: column; gap: var(--sp-2); }
+.dialog-field label { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+.dialog-field input { width: 100%; height: 38px; }
+.dialog-preview { display: flex; align-items: center; gap: var(--sp-2); font-size: 12px; color: var(--muted); }
+.dialog-swatches { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.swatch {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent;
+  padding: 0; transition: transform 120ms ease-out, border-color 120ms ease-out;
+}
+.swatch:hover { transform: scale(1.1); background: none; }
+.swatch.selected { border-color: var(--text); }
+.dialog-error { font-size: 11.5px; color: #f0a3a3; display: flex; align-items: center; gap: var(--sp-2); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: var(--sp-2); }
+.dialog-actions button { height: var(--control-h); padding: 0 var(--sp-4); font-size: 12px; }
