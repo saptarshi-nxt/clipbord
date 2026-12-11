@@ -16,7 +16,7 @@ code previews, image OCR and a quick-paste window — all stored on your device.
 
 **[Download for Windows →](https://github.com/saptarshi-nxt/clipbord/releases/download/v1.0.1/Clipbord-1.0.1-Setup.exe)**
 
-[Features](#a-home-for-every-copy) · [Get started](#get-started) · [Build from source](#build-from-source) · [Report an issue](https://github.com/saptarshi-nxt/clipbord/issues)
+[Screenshots](#a-look-inside) · [Features](#a-home-for-every-copy) · [Get started](#get-started) · [Build from source](#build-from-source) · [Report an issue](https://github.com/saptarshi-nxt/clipbord/issues)
 
 </div>
 
@@ -30,6 +30,22 @@ at hand, so you can spend less time copying the same things again.
 
 Press **Ctrl + Shift + V** to open Quick Paste, search your history, select a clip
 and press **Enter** to paste it into your app.
+
+## A look inside
+
+### Your history, with a closer look
+
+Browse recent clips alongside an image preview and the text recognised by Windows
+OCR. Automatic folders, search and pinned clips keep saved content within reach.
+
+![Clipbord in dark mode showing recent clipboard history, an image preview and OCR text](docs/screenshots/history-ocr.png)
+
+### A clear place to start
+
+Empty folders explain what to copy next, while the preview panel keeps keyboard
+shortcuts nearby. This view shows the Code folder before any code clips are saved.
+
+![Clipbord's empty Code folder with clipboard illustration, preview panel and keyboard shortcuts](docs/screenshots/empty-folder.png)
 
 ## Get started
 
