@@ -5,7 +5,7 @@ description = "A private, local Windows clipboard manager"
 authors = ["Saptarshi Ghosh"]
 edition = "2021"
 license = "MIT"
-repository = "https://github.com/saptarshighosh/clipbord"
+repository = "https://github.com/saptarshi-nxt/clipbord"
 readme = "../README.md"
 
 [build-dependencies]

@@ -1,118 +1,197 @@
+<div align="center">
+
+<img src="assets/icon.png" alt="Clipbord app icon" width="112" height="112">
+
 # Clipbord
 
-A private, local Windows clipboard manager. Tauri 2 + Rust + React + TypeScript.
+### Everything you copy. A little more organised.
 
-Developed by **Saptarshi Ghosh**. Released under the MIT licence.
+A private Windows clipboard manager with searchable history, smart folders,<br>
+code previews, image OCR and a quick-paste window — all stored on your device.
 
-Clipbord watches the Windows clipboard, stores everything you copy in a local
-SQLite database, classifies each clip automatically and gives it back to you
-through a searchable window, a tray menu and a global quick-paste shortcut.
-Nothing leaves the machine: no account, no cloud, no telemetry.
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square)](https://github.com/saptarshi-nxt/clipbord/releases/latest)
+[![Release](https://img.shields.io/github/v/release/saptarshi-nxt/clipbord?style=flat-square&color=7762e8)](https://github.com/saptarshi-nxt/clipbord/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-64748b?style=flat-square)](LICENSE)
+[![Tauri 2](https://img.shields.io/badge/Built%20with-Tauri%202-24C8DB?style=flat-square)](https://tauri.app/)
 
-## What works
+**[Download for Windows →](https://github.com/saptarshi-nxt/clipbord/releases/download/v1.0.1/Clipbord-1.0.1-Setup.exe)**
 
-**Capture.** A Win32 clipboard-format listener receives `WM_CLIPBOARDUPDATE` on a
-dedicated thread and records text, images (`CF_DIB`/PNG) and file lists
-(`CF_HDROP`). Clips carry the name of the app they came from. Identical content
-is collapsed by SHA-256 hash into a copy counter rather than duplicated.
+[Features](#a-home-for-every-copy) · [Get started](#get-started) · [Build from source](#build-from-source) · [Report an issue](https://github.com/saptarshi-nxt/clipbord/issues)
 
-Copying a picture file in Explorer — which arrives as a `CF_HDROP` path list
-rather than as bitmap data — is detected by file extension and promoted to a
-real image clip, so `.jpg`, `.png`, `.webp` and friends preview in the app
-instead of appearing as opaque "Files" entries.
+</div>
 
-**Storage.** SQLite in WAL mode at `%LOCALAPPDATA%\app.clipbord.desktop\clipbord.db`.
-Images are written as PNG files under `blobs/` and referenced by path, so the
-database stays small and the pictures stay inspectable. Non-PNG sources (JPEG,
-WebP, HEIC) are re-encoded to PNG on capture, because WebView2 cannot decode
-every format consistently.
+---
 
-**Classification.** Every text clip is filed automatically into Links, Code,
-Images, Files, Contacts, Colours, Data, Notes, Web, Chats or Tables using
-heuristics for URLs, JSON/XML, source code, tables, colour codes, contact
-details and file paths. You can also create your own folders.
+## Copy once. Find it when you need it.
 
-**Search.** The search box filters across clip text and OCR output.
+That link from earlier. A code fragment. A colour you want to reuse. Text hidden
+inside a screenshot. Clipbord keeps your clipboard history organised and close
+at hand, so you can spend less time copying the same things again.
 
-**Statistics.** An overview of unique clips, copy counts, pinned clips and stored
-content size, with a type-distribution chart and a repeat-copy summary. Figures
-are read from the local database and refresh when clips change. Content size
-describes clipboard payloads; it does not include SQLite or webview overhead.
+Press **Ctrl + Shift + V** to open Quick Paste, search your history, select a clip
+and press **Enter** to paste it into your app.
 
-**Code and colour previews.** Code is highlighted locally with automatic language
-detection, a manual language selector and optional line wrapping. The highlighter
-loads only when a code or data clip is opened. Large clips retain their full text
-with highlighting disabled to keep the interface responsive. Literal HEX, RGB
-and HSL colours display a swatch beside their original value, including a
-checkerboard for transparency. Copying still uses the original saved content.
+## Get started
 
-**OCR.** Images are run through the built-in Windows OCR engine
-(`Windows.Media.Ocr`) in the background, which makes text inside screenshots
-searchable. If no recognizer language pack is installed Clipbord degrades
-gracefully and says so in Settings.
+1. Download **[Clipbord-1.0.1-Setup.exe](https://github.com/saptarshi-nxt/clipbord/releases/download/v1.0.1/Clipbord-1.0.1-Setup.exe)** from the official release.
+2. Run the installer and open Clipbord. Installation is for the current Windows user.
+3. Copy some text, an image or a file. Your history starts appearing automatically.
+4. Use **Ctrl + Shift + V** whenever you need something from your history.
 
-**Text transforms.** Around 40 transformations — case conversion, JSON
-format/minify, line sorting and deduping, Base64, URL encoding, SHA-256, HTML
-and Markdown stripping and more. Click applies to the preview, shift-click
-writes the result straight to the clipboard.
+**Requirements:** Windows 10 or 11, 64-bit, with Microsoft Edge WebView2 Runtime.
+The installer can download WebView2 when it is missing. Rust, Node.js and Visual
+Studio are only needed to build the app from source.
 
-**Snippets.** A snippet with trigger `sig` expands `;sig` into its body at
-capture time.
+> **Release signing:** Version 1.0.1 is unsigned. Windows SmartScreen may show an
+> unrecognised-app warning. Download from this repository's Releases page. A
+> `SHA256SUMS.txt` file is included with the release to verify the download.
 
-**Vault.** Locking a clip encrypts its contents with AES-256-GCM under an
-Argon2id-derived key. The salt is persisted next to the database so locked clips
-survive a restart; the key itself is held in memory only and can be dropped on
-demand. There is no recovery if the passphrase is lost.
+Closing the window keeps Clipbord running in the system tray. Use the tray menu
+to pause capture or quit. Run at login and start minimised are optional settings.
 
-**Backup.** Export and import a zip archive containing all clips, folders,
-snippets, settings and the original image files.
+## A home for every copy
 
-**Tray and startup.** Tray menu with open, quick paste, pause/resume and quit.
-Optional run-at-login and start-minimised. Closing the window hides to tray so
-recording continues.
+| Feature | What you can do |
+| :--- | :--- |
+| **Searchable history** | Capture text, images and file lists. Search saved text and recognised text from images. Repeated copies share one entry with a copy counter. |
+| **Automatic organisation** | Find links, code, colours, contacts, structured data and other content in automatic folders. Create your own folders and pin favourites. |
+| **Readable code** | View syntax highlighting with automatic language detection, a language selector and optional line wrapping. Copy the original source unchanged. |
+| **Colour swatches** | Preview HEX, RGB and HSL values as actual colours, with a checkerboard for transparency. |
+| **Searchable screenshots** | Windows OCR extracts text from images in the background, using installed recognition languages. |
+| **Quick Paste** | Open a compact history window from any app with the global keyboard shortcut. |
+| **Text tools** | Change case, format JSON, sort or deduplicate lines, encode Base64, compute SHA-256 and apply other transformations. |
+| **Reusable snippets** | Save a snippet with a trigger such as `sig`; copying `;sig` expands it into the saved body. |
+| **Encrypted vault** | Lock selected clips using AES-256-GCM encryption and an Argon2id-derived key. |
+| **Statistics** | See unique clips, total copies, pinned clips, stored content size and the distribution of clip types. |
+| **Backup and restore** | Export and import clips, folders, snippets, settings and image files in a ZIP archive. |
+| **Desktop integration** | Dark and light themes, tray controls and optional startup at login. |
 
-## Development
+## Your clipboard stays on your device
 
-Prerequisites: Windows 10/11 x64, Node.js 22+, Rust stable for
-`x86_64-pc-windows-msvc`, and the Microsoft Edge WebView2 Runtime.
+Clipbord has **no account, cloud sync or telemetry**. Clipboard history is stored
+locally in SQLite; image files live beside the database. Fonts and syntax
+highlighting are bundled with the app.
+
+```text
+%LOCALAPPDATA%\app.clipbord.desktop\
+├── clipbord.db     Saved clips, folders, snippets and settings
+├── blobs\         Captured image files
+└── vault.salt     Salt used to derive the vault key
+```
+
+Regular history is stored locally without vault encryption. Lock a clip to
+encrypt its contents; the vault key is held in memory while unlocked and can be
+dropped by locking the vault. **A lost vault passphrase cannot be recovered.**
+Keep exported backups private, as they can contain clipboard content.
+
+See [SECURITY.md](SECURITY.md) for implementation details and security limitations.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| **Ctrl + Shift + V** | Open Quick Paste; configurable in Settings |
+| **Ctrl + K** | Focus search |
+| **↑ / ↓** | Move through clips when the history has focus |
+| **Enter** | Copy the selected clip, or paste it from Quick Paste |
+| **Delete** | Delete the selected clip when the history has focus |
+| **Esc** | Clear search in the main window, or hide Quick Paste |
+
+Changing the global shortcut requires restarting Clipbord. A shortcut already
+claimed by another app may need to be changed.
+
+## Build from source
+
+### Prerequisites
+
+- **Windows 10/11 x64** and **Microsoft Edge WebView2 Runtime**.
+- **Node.js 22+** with npm.
+- **Rust stable**, targeting `x86_64-pc-windows-msvc`.
+- **Visual Studio 2022 Build Tools** with the **Desktop development with C++**
+  workload, including MSVC and a Windows SDK.
+
+### Run locally
 
 ```powershell
-npm install
-npm run dev                 # browser view of the frontend shell (no capture)
-npm test                    # classifier and snippet unit tests
-npm run build               # TypeScript validation and Vite production build
-npm run tauri dev           # native development build
+git clone https://github.com/saptarshi-nxt/clipbord.git
+cd clipbord
+npm ci
+npm run tauri dev
+```
+
+For frontend-only work, `npm run dev` opens the browser shell. Native clipboard
+capture and other Windows integrations require the Tauri app.
+
+### Check and package
+
+```powershell
+npm test
+npm run build
 npm run tauri build -- --bundles nsis
 ```
 
-The installer is written to `src-tauri/target/release/bundle/nsis/`.
+The Windows installer is generated in:
 
-## Layout
+```text
+src-tauri/target/release/bundle/nsis/
+```
 
-| Path | Purpose |
-| --- | --- |
-| `src-tauri/src/main.rs` | Tauri setup, commands, tray, shortcut, ingest pipeline |
-| `src-tauri/src/clipboard.rs` | Win32 clipboard listener and read/write |
-| `src-tauri/src/store.rs` | SQLite schema, queries, pruning, folder counts |
+The public source builds without a signing certificate. Production signing
+requires your own certificate and local configuration. See
+[VERIFICATION.md](VERIFICATION.md) for recorded build and UI checks.
+
+## Inside the project
+
+**Tauri 2 + Rust** handles Windows integration and storage. **React + TypeScript
++ Vite** powers the interface. SQLite stores history; the code highlighter loads
+on demand when a code or data clip is opened.
+
+| Location | Responsibility |
+| :--- | :--- |
+| `src/App.tsx` | App shell, history, previews, settings and snippets |
+| `src/components/StatsPane.tsx` | Statistics dashboard and type distribution |
+| `src/components/CodePreview.tsx` | Syntax highlighting and code controls |
+| `src/lib/api.ts` | Typed frontend bridge to Rust commands |
+| `src/styles/` | App styling, themes and component styles |
+| `src-tauri/src/main.rs` | App setup, commands, tray and shortcuts |
+| `src-tauri/src/clipboard.rs` | Windows clipboard listener and read/write |
+| `src-tauri/src/store.rs` | SQLite schema, queries and history management |
 | `src-tauri/src/classify.rs` | Content classification and hashing |
-| `src-tauri/src/vault.rs` | AES-256-GCM + Argon2id vault |
+| `src-tauri/src/ocr.rs` | Windows OCR integration |
+| `src-tauri/src/vault.rs` | Vault encryption and key derivation |
 | `src-tauri/src/transforms.rs` | Text transformations |
-| `src-tauri/src/backup.rs` | Zip export and import |
-| `src-tauri/src/ocr.rs` | Windows.Media.Ocr integration |
-| `src/App.tsx` | Main window, clip list/preview, settings and snippets |
-| `src/components/StatsPane.tsx` | Statistics overview and type-distribution chart |
-| `src/components/CodePreview.tsx` | On-demand syntax highlighting and code controls |
-| `src/lib/api.ts` | Typed bridge to the Rust commands |
+| `src-tauri/src/backup.rs` | Backup export and import |
+| `assets/` | App artwork; provenance is in [ASSETS.md](ASSETS.md) |
 
-## Known limitations
+## Current limitations
 
-- The installer is unsigned, so SmartScreen warns on first run until a
-  code-signing certificate is used.
-- OCR needs a Windows language pack with OCR support; the English pack is
-  normally present, others may not be.
-- The global shortcut is bound at startup; changing it requires a restart.
-- Clipboard capture is user-session only and does not record elevated windows
-  copying into a different integrity level.
+- Windows x64 is the supported release target.
+- OCR requires a Windows language pack with OCR support. Recognition depends on
+  the languages available on the device.
+- Very large code clips keep their full text but disable syntax highlighting to
+  preserve responsiveness.
+- Stored-content statistics measure clipboard payloads, not total application
+  disk usage or SQLite overhead.
+- Clipboard capture runs in the current user session; elevated applications and
+  Windows integrity boundaries can limit capture or paste behaviour.
+- The app does not offer cloud sync or passphrase recovery.
 
-See [ASSETS.md](ASSETS.md) for the artwork record and
-[VERIFICATION.md](VERIFICATION.md) for build and test results.
+## Contributing
+
+Found a bug or have an improvement in mind? **[Open an issue](https://github.com/saptarshi-nxt/clipbord/issues)**
+with your Windows version, Clipbord version, steps to reproduce and expected
+behaviour. Remove private clipboard content from logs and screenshots.
+
+For code changes, keep the scope focused and include the checks you ran.
+`npm test` and `npm run build` cover the existing frontend checks; Windows
+integration changes should also be checked in the native app.
+
+---
+
+<div align="center">
+
+Built by **Saptarshi Ghosh** · Released under the **[MIT License](LICENSE)**
+
+[Download Clipbord](https://github.com/saptarshi-nxt/clipbord/releases/latest) · [Source code](https://github.com/saptarshi-nxt/clipbord) · [Issues](https://github.com/saptarshi-nxt/clipbord/issues)
+
+</div>
