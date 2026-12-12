@@ -323,3 +323,11 @@ model fetch/free filtering/custom models, credential reset, error states,
 dark/light 1000/1280px layouts and actual 20px list geometry. No page errors or
 horizontal overflow. 21st's review of the final settings component had no findings.
 Provider-specific live account access remains dependent on users' credentials.
+
+Final 1.1.1 installation check: the Windows x64 NSIS build succeeded and the
+updated app was reinstalled. Before relaunch, all 77 saved clip rows, 13 folders,
+snippets/settings rows and 333 preserved files matched the pre-install backup.
+The installed executable and visible app version both report 1.1.1. Native UI
+inspection confirmed the wider history gaps and the Settings provider selector,
+Fetch models, model picker and Add custom model controls. AI remained disabled
+until user configuration. The app was left open on Settings.
