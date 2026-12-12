@@ -4,7 +4,7 @@ import {
   Database, AlignLeft, MessageSquare, Globe, Table2, LockKeyhole, Search, Settings as SettingsIcon,
   ChartNoAxesColumn, ShieldCheck, Keyboard, ArrowRight, Minus, Square, X, Folder, Plus, LayoutGrid,
   List, SlidersHorizontal, Trash2, Copy, Wand2, ScanText, Lock, Unlock, Download, Upload,
-  FolderPlus, AlertTriangle, Check, ChevronLeft, Sun, Moon, ImageOff,
+  FolderPlus, AlertTriangle, Check, ChevronLeft, Sun, Moon, ImageOff, BrainCircuit,
 } from 'lucide-react';
 import {getCurrentWindow} from '@tauri-apps/api/window';
 import icon from '../assets/icon.png';
@@ -13,9 +13,10 @@ import lockedArt from '../assets/locked.png';
 import {strings as s} from './lib/strings';
 import {Spinner} from './lib/icons';
 import StatsPane from './components/StatsPane';
+import AiSettings from './components/AiSettings';
 import {
   api, inTauri, listen, clipImageSrc, relativeTime, formatBytes, KIND_LABELS,
-  type Clip, type FolderCount, type Settings, type Snippet, type Transform,
+  type Clip, type FolderCount, type Settings, type Snippet, type Transform, type AiStatus,
 } from './lib/api';
 
 const CodePreview = lazy(() => import('./components/CodePreview'));
@@ -27,7 +28,7 @@ const ICONS: Record<string, typeof Link> = {
 };
 
 /** Kept in step with Cargo.toml and package.json. */
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.1.1';
 
 type View = 'recent' | 'pinned' | 'settings' | 'stats' | 'snippets' | string;
 
@@ -43,6 +44,7 @@ export default function App() {
   const [selected, setSelected] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const [settings, setSettings] = useState<Settings | null>(null);
+  const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
   const [snippets, setSnippets] = useState<Snippet[]>([]);
   const [transforms, setTransforms] = useState<Transform[]>([]);
   const [ocrReady, setOcrReady] = useState(false);
@@ -55,6 +57,21 @@ export default function App() {
   );
   const [folderDialog, setFolderDialog] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!inTauri()) return;
+    let disposed = false;
+    let stop: (() => void) | undefined;
+    const refreshAi = async () => {
+      try { const next = await api.aiStatus(); if (!disposed) setAiStatus(next); }
+      catch { /* AI is optional; Settings surfaces configuration failures. */ }
+    };
+    void refreshAi();
+    void listen('ai-status-changed', () => { void refreshAi(); }).then(fn => {
+      if (disposed) fn(); else stop = fn;
+    }).catch(() => {});
+    return () => { disposed = true; stop?.(); };
+  }, []);
 
   // Apply the theme to the document root and persist the choice.
   useEffect(() => {
@@ -421,7 +438,7 @@ export default function App() {
 
       <footer className="content-footer">
         <ShieldCheck size={14}/>
-        <span>Private by design. Saved locally.</span>
+        <span>{aiStatus?.enabled ? 'Saved locally. AI classification enabled.' : 'Private by design. Saved locally.'}</span>
         <span className="footer-right">{clips.length} {clips.length === 1 ? 'clip' : 'clips'}</span>
       </footer>
     </main>
@@ -434,6 +451,7 @@ export default function App() {
         <ClipPreview
           clip={selectedClip} folders={folders} transforms={transforms} vault={vault}
           ocrReady={ocrReady} transformPreview={transformPreview}
+          aiStatus={aiStatus}
           onCopy={() => void doCopy(selectedClip.id)} notify={notify}
           onTransform={(t, copy) => void applyTransform(selectedClip, t, copy)}
           onClosePreview={() => setTransformPreview(null)}
@@ -739,11 +757,12 @@ function WelcomeFlow({step, setStep, onFinish}: {step: number; setStep: (n: numb
 }
 
 function ClipPreview({
-  clip, folders, transforms, vault, ocrReady, transformPreview,
+  clip, folders, transforms, vault, ocrReady, transformPreview, aiStatus,
   onCopy, onTransform, onClosePreview, onRefresh, onVaultChange, notify,
 }: {
   clip: Clip; folders: FolderCount[]; transforms: Transform[]; vault: {unlocked: boolean; initialised: boolean};
   ocrReady: boolean; transformPreview: string | null;
+  aiStatus: AiStatus | null;
   onCopy: () => void; onTransform: (id: string, copy: boolean) => void;
   onClosePreview: () => void; onRefresh: () => Promise<void>;
   onVaultChange: (v: {unlocked: boolean; initialised: boolean}) => void;
@@ -786,6 +805,12 @@ function ClipPreview({
     <div className="preview-body">
       <div className="preview-actions">
         <button className="primary" onClick={onCopy}><Copy size={14}/>{s.copy}</button>
+        {aiStatus?.enabled && !clip.locked && clip.kind !== 'files' && (clip.kind !== 'image' || aiStatus.sendImages) && (
+          <button onClick={async () => {
+            try { await api.classifyWithAi(clip.id); notify('ok', 'Queued for AI classification. See Settings for request status.'); }
+            catch (e) { notify('err', String(e)); }
+          }} title="Send this clip to your configured AI provider"><BrainCircuit size={14}/>Classify with AI</button>
+        )}
         {clip.kind === 'image' && ocrReady && (
           <button onClick={async () => {
             setBusy(true);
@@ -921,6 +946,7 @@ function SettingsPane({
 
   return (
     <div className="settings-pane">
+      <AiSettings/>
       <section className="settings-card">
         <h2>Recording</h2>
         <label className="setting-row">

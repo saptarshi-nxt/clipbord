@@ -1,7 +1,14 @@
-Clipbord 1.0.1 — Windows x64
+Clipbord 1.1.1 — Windows x64
 
-Installer: Clipbord-1.0.1-Setup.exe
+Installer: Clipbord-1.1.1-Setup.exe
 
-This update includes the redesigned Statistics page, colour swatches, syntax-highlighted code previews, left-aligned preview heading and the folder scrollbar at the sidebar edge.
+Includes provider presets (OpenAI, Anthropic, OpenRouter, Sarvam, AWS Bedrock,
+Azure Foundry), model fetching/filtering, saved custom model IDs, AI text/image
+classification and consistent clipboard row spacing.
 
-Run the installer to install or update Clipbord. Clipboard history is kept in the existing local app-data directory.
+AI is off by default. Configure it in Settings, fetch or enter a model, test,
+enable and save. Screenshot classification requires image input support.
+Presets are included at no charge; provider API billing and quotas still apply.
+
+Run the installer to update Clipbord. Existing local app data is kept.
+Full usage instructions are in docs/USER_GUIDE.md in the source repository.

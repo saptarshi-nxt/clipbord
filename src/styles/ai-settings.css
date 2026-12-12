@@ -1,0 +1,37 @@
+.ai-heading { display: flex; align-items: center; gap: 8px; color: var(--accent); margin-bottom: 12px; }
+.ai-heading h2 { margin: 0; }
+.ai-heading > span { margin-left: auto; color: var(--muted); font-size: 11px; border: 1px solid var(--border); padding: 3px 7px; border-radius: 6px; }
+.ai-settings fieldset { border: 0; min-width: 0; padding: 0; margin: 0; }
+.ai-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 14px 0; }
+.ai-fields label { display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 12px; font-weight: 500; }
+.ai-fields label:first-child { grid-column: 1 / -1; }
+.ai-fields input, .ai-fields select { width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 10px 11px; color: var(--text); font: inherit; }
+.ai-fields small { font-size: 11px; line-height: 1.5; color: var(--muted); font-weight: 400; }
+.ai-fields input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ai-remove-key { display: flex; gap: 8px; align-items: center; font-size: 11px; color: var(--muted); padding-bottom: 15px; }
+.ai-remove-key input { accent-color: var(--accent); }
+.ai-disclosure { font-size: 11px; line-height: 1.6; color: var(--muted); padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; margin: 8px 0 14px; }
+.ai-form-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.ai-form-actions button { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); background: var(--elevated); padding: 9px 12px; font-size: 12px; }
+.ai-form-actions button.primary { background: var(--accent); color: white; border-color: transparent; }
+.ai-test-note { margin: 10px 0 0; }
+.ai-feedback { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.5; margin-top: 13px; color: var(--text); }
+.ai-feedback svg { flex-shrink: 0; margin-top: 2px; }
+.ai-feedback-error { color: #e58c83; }
+.ai-runtime { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--border); margin-top: 15px; padding-top: 12px; font-size: 11px; color: var(--muted); line-height: 1.5; }
+.ai-runtime strong { font-weight: 500; color: var(--text); }
+.ai-add-model { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; padding: 5px 8px; background: var(--elevated); border: 1px solid var(--border); font-size: 11px; }
+.ai-model-catalog { display: flex; flex-direction: column; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 14px; min-width: 0; }
+.ai-catalog-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.ai-catalog-tools button { display: inline-flex; gap: 6px; align-items: center; background: var(--elevated); padding: 8px 10px; border: 1px solid var(--border); font-size: 12px; }
+.ai-catalog-tools input[type=search] { flex: 1; min-width: 140px; width: auto; background: var(--surface); border: 1px solid var(--border); padding: 8px 10px; font-size: 12px; }
+.ai-free-filter { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 11px; }
+.ai-free-filter input { accent-color: var(--accent); }
+.ai-model-picker { display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: var(--muted); min-width: 0; }
+.ai-model-picker select { width: 100%; min-width: 0; background: var(--surface); border: 1px solid var(--border); padding: 9px; color: var(--text); font-size: 12px; text-overflow: ellipsis; }
+.ai-model-catalog .setting-note { margin: 0; }
+.ai-custom-models { display: flex; flex-wrap: wrap; gap: 6px; }
+.ai-custom-models > span { display: inline-flex; max-width: 100%; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+.ai-custom-models button { background: transparent; padding: 5px 7px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ai-custom-models button:last-child { flex-shrink: 0; }
+@media (max-width: 1100px) { .ai-fields { grid-template-columns: 1fr; } }

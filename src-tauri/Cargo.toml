@@ -1,6 +1,6 @@
 [package]
 name = "clipbord"
-version = "1.0.1"
+version = "1.1.1"
 description = "A private, local Windows clipboard manager"
 authors = ["Saptarshi Ghosh"]
 edition = "2021"
@@ -32,9 +32,10 @@ rand = "0.8"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 url = "2"
 arboard = { version = "3", default-features = false, features = ["image-data"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.61", features = ["Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Threading", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_Graphics_Gdi", "Foundation", "Globalization", "Media_Ocr", "Graphics_Imaging", "Storage", "Storage_Streams"] }
+windows = { version = "0.61", features = ["Win32_Security_Cryptography", "Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Threading", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_Graphics_Gdi", "Foundation", "Globalization", "Media_Ocr", "Graphics_Imaging", "Storage", "Storage_Streams"] }
 
 [package.metadata.winres]
 ProductName = "Clipbord"

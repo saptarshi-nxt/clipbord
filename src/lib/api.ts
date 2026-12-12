@@ -49,6 +49,20 @@ export interface Snippet { id: string; trigger: string; body: string; label: str
 export interface Transform { id: string; label: string; group: string }
 export interface VaultStatus { unlocked: boolean; initialised: boolean }
 
+export interface AiStatus {
+  provider: AiProvider; customModels: string[];
+  enabled: boolean; baseUrl: string; model: string; sendImages: boolean;
+  keyConfigured: boolean; pending: number; message: string; lastCompleted: number | null;
+}
+export interface AiUpdate {
+  provider: AiProvider; customModels: string[];
+  enabled: boolean; baseUrl: string; model: string; sendImages: boolean;
+  apiKey: string | null;
+}
+export type AiProvider = 'openai' | 'anthropic' | 'openrouter' | 'sarvam' | 'bedrock' | 'azure' | 'custom';
+export interface AiModel {id: string; name: string; free: boolean; vision: boolean | null}
+export interface AiModelList {models: AiModel[]; note: string}
+
 export interface Stats {
   total: number;
   pinned: number;
@@ -67,6 +81,11 @@ export async function call<T>(cmd: string, args?: Record<string, unknown>): Prom
 }
 
 export const api = {
+  aiStatus: () => call<AiStatus>('ai_status'),
+  fetchAiModels: (update: AiUpdate) => call<AiModelList>('fetch_ai_models', {update}),
+  saveAiSettings: (update: AiUpdate) => call<AiStatus>('save_ai_settings', {update}),
+  testAiConnection: (update: AiUpdate) => call<string>('test_ai_connection', {update}),
+  classifyWithAi: (id: number) => call<void>('classify_with_ai', {id}),
   listClips: (folder: string, query: string) =>
     call<Clip[]>('list_clips', {folder, query: query.trim() ? query : null}),
   getClip: (id: number) => call<Clip | null>('get_clip', {id}),

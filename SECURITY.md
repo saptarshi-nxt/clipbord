@@ -1,5 +1,51 @@
 # Security audit
 
+## Provider support added in 1.1.1
+
+Provider presets and model discovery support OpenAI-compatible APIs, native
+Anthropic Messages, Sarvam subscription-key authentication and Foundry API-key
+authentication. Bedrock support uses its API-key-based OpenAI-compatible route;
+AWS access-key/secret SigV4 signing is not implemented. The guide documents
+endpoint-specific discovery and deployment limitations.
+
+Changing a provider or endpoint invalidates automatic reuse of its saved
+credential. Model discovery sends credentials to the chosen endpoint but no
+clipboard data. Responses are bounded and escaped by React; provider-provided
+pagination URLs are not followed. Only OpenRouter entries explicitly reporting
+zero input/output token prices are labelled free. Provider inference charges,
+quotas and data policies still apply. Local protocol tests cover all supported
+authentication styles and Anthropic text/image payloads; no external account
+credentials were supplied for live account-specific verification.
+
+## Optional AI classification added in 1.1.0
+
+The historical audit below predates the AI integration. The new backend sends
+Chat Completions requests only when enabled in Settings (or when testing a draft
+configuration with a synthetic sample). Screenshot sharing is a separate opt-in.
+Local history is not uploaded in bulk. Manual classification sends only the
+selected clip; automatic classification applies to newly captured clips.
+
+- Keys are encrypted with Windows DPAPI for the current user, stored separately
+  from SQLite, never returned by the settings API and excluded from ZIP backups.
+- HTTPS is required except on loopback HTTP endpoints. Redirect following is
+  disabled so credentials cannot be forwarded to a redirected host.
+- Requests have connection and overall timeouts, a bounded queue and a 64 KB
+  response limit. Text and image inputs are bounded. Failed classification leaves
+  local results intact; provider error bodies are not surfaced or logged.
+- Locked clips, file lists and likely text secrets are excluded. Image sharing
+  may expose sensitive visible information; heuristic text filtering is not a
+  guarantee that a clip is safe to send. Users choose their provider and model.
+- Results accept only existing automatic folder IDs. Payloads remain unchanged;
+  conditional database updates avoid overwriting moves, locks and edits made
+  during a request. Disabling AI invalidates queued and in-flight results, but
+  cannot retract requests already transmitted.
+
+Backend integration tests cover local HTTP text/vision requests, key protection,
+error handling, folder validation and conditional persistence. This change has
+not undergone a separate independent security audit.
+
+## Historical audit
+
 Audit performed with the [Cloudflare security-audit skill](https://github.com/cloudflare/security-audit-skill)
 (skill installed to `~/.dsh/skills/security-audit`), using independent hunter
 agents per attack surface followed by an adversarial verification pass that

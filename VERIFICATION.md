@@ -246,3 +246,80 @@ Removing the redundant `@iconify-json/lucide` collection (the app imports
   three-byte Tauri bundle marker change (`_UNK` → `_NSS`).
 - Opened and inspected the installed app, rather than a temporary executable.
 - Installer copy: `releases/Clipbord-1.0.1-Setup.exe` (4.47 MiB).
+
+## Version 1.1.0 — optional AI classification (12 December 2026)
+
+- Added an optional OpenAI-compatible Chat Completions provider configuration:
+  base URL, editable model ID, Windows-protected API key, connection test,
+  automatic text classification and separate image-sharing opt-in.
+- Local classification remains the fallback. Newly inserted clips enter a bounded
+  background queue; repeated copies are not automatically resubmitted. Existing
+  clips have an explicit Classify with AI action. Images keep image rendering
+  even when their subject places them in another automatic folder.
+- Credentials use Windows DPAPI and a separate ai-settings.json file. Neither AI
+  configuration nor credentials are included in history ZIP backups. Locked
+  clips, file lists and likely text secrets are excluded. Endpoints require
+  HTTPS except for loopback servers, where an API key is optional.
+- Requests use bounded UTF-8 text, resized images, timeouts, no redirects and a
+  response-size cap. Responses must contain a permitted automatic folder ID.
+  Clip changes and provider changes invalidate stale classification results.
+- Replaced sparkle icons with the existing Lucide BrainCircuit icon for the AI
+  settings heading and classification action.
+
+Validation:
+
+- `npm run build`: passed TypeScript and production Vite build.
+- `npm test`: all 9 existing frontend tests passed.
+- `cargo test --manifest-path src-tauri/Cargo.toml`: all 31 backend tests passed.
+  The 11 AI tests additionally passed five consecutive runs after correcting
+  inherited nonblocking mode in the Windows loopback test-server sockets.
+- Local HTTP integration tests exercised arbitrary model IDs, authentication,
+  text and vision payloads, Unicode truncation, no-key local servers, rejected
+  provider responses, actual worker-to-SQLite persistence, image resizing and
+  exclusion of credentials from ZIP backups. Provider bodies are never surfaced
+  as error messages. Credential tests used actual Windows DPAPI.
+- Production frontend checks used a temporary Tauri bridge fixture with synthetic
+  data. Verified custom base URL/model, text/image test, separate Test and Save,
+  saved-key preservation/replacement/removal, errors and 1000/1280px dark/light
+  layouts. No page errors or horizontal overflow. Fixture is not shipped.
+- 21st UI review of AiSettings.tsx: zero findings.
+- No live external provider credentials were supplied. Users must test their own
+  provider/model configuration in Settings; vision requires image input support.
+
+Installation verification:
+
+- Built the final Windows x64 NSIS installer with `npm run tauri build -- --bundles nsis`.
+  The existing local development signing configuration was retained.
+- Saved installer as `releases/Clipbord-1.1.0-Setup.exe`.
+- Backed up app data outside the repository before installing. All 73 pre-install
+  clip rows, 13 folders, snippets/settings rows and 329 preserved files matched
+  their original row digests/file hashes after installation, before relaunch.
+- Silent installer returned success. Installed executable reports version 1.1.0.
+- Observed the running installed app in its Settings page: version 1.1.0,
+  BrainCircuit icon, provider fields, Test/Save controls, screenshot opt-in and
+  default AI-disabled state. Existing history remained available and normal
+  clipboard recording resumed.
+
+## Version 1.1.1 — providers, models, documentation and spacing
+
+- Added presets for OpenAI, Anthropic, OpenRouter, Sarvam, AWS Bedrock and Azure
+  Foundry, plus custom/local OpenAI-compatible endpoints. Anthropic uses its
+  native Messages request/response format. Sarvam/Foundry use their key headers.
+- Added Fetch models, catalog filtering, vision metadata where reported, a
+  zero-input/output-token-price OpenRouter filter, and saved custom model IDs.
+  A missing models API still permits manual model entry. Bedrock uses API-key
+  authentication; Mantle discovery and Runtime/manual-ID limitations are explicit.
+- Saved credentials are not reused after provider/endpoint changes. Keys and
+  sharing toggles in the draft reset when choosing another preset.
+- Main history rows and grid items use a 20px gap, equal to their top/side inset.
+  The popup's compact gap is preserved.
+- Added docs/USER_GUIDE.md covering setup, daily use, provider/model configuration,
+  privacy, backups/vault migration, shortcuts, troubleshooting and development.
+  README distinguishes source 1.1.1 from the older published binary release.
+
+Checks: all 34 backend tests and all 9 frontend tests passed; production build
+passed. The temporary production-frontend fixture verified provider selection,
+model fetch/free filtering/custom models, credential reset, error states,
+dark/light 1000/1280px layouts and actual 20px list geometry. No page errors or
+horizontal overflow. 21st's review of the final settings component had no findings.
+Provider-specific live account access remains dependent on users' credentials.

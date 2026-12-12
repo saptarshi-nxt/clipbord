@@ -7,16 +7,17 @@
 ### Everything you copy. A little more organised.
 
 A private Windows clipboard manager with searchable history, smart folders,<br>
-code previews, image OCR and a quick-paste window — all stored on your device.
+code previews, image OCR and a quick-paste window — history stored on your device.
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square)](https://github.com/saptarshi-nxt/clipbord/releases/latest)
 [![Release](https://img.shields.io/github/v/release/saptarshi-nxt/clipbord?style=flat-square&color=7762e8)](https://github.com/saptarshi-nxt/clipbord/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-64748b?style=flat-square)](LICENSE)
 [![Tauri 2](https://img.shields.io/badge/Built%20with-Tauri%202-24C8DB?style=flat-square)](https://tauri.app/)
+[![Source version](https://img.shields.io/badge/Source-1.1.1-7762e8?style=flat-square)](docs/USER_GUIDE.md)
 
 **[Download for Windows →](https://github.com/saptarshi-nxt/clipbord/releases/download/v1.0.1/Clipbord-1.0.1-Setup.exe)**
 
-[Screenshots](#a-look-inside) · [Features](#a-home-for-every-copy) · [Get started](#get-started) · [Build from source](#build-from-source) · [Report an issue](https://github.com/saptarshi-nxt/clipbord/issues)
+[User guide](docs/USER_GUIDE.md) · [Screenshots](#a-look-inside) · [Features](#a-home-for-every-copy) · [Build from source](#build-from-source) · [Report an issue](https://github.com/saptarshi-nxt/clipbord/issues)
 
 </div>
 
@@ -28,8 +29,8 @@ That link from earlier. A code fragment. A colour you want to reuse. Text hidden
 inside a screenshot. Clipbord keeps your clipboard history organised and close
 at hand, so you can spend less time copying the same things again.
 
-Press **Ctrl + Shift + V** to open Quick Paste, search your history, select a clip
-and press **Enter** to paste it into your app.
+Press **Ctrl + Shift + V** to open Quick Paste, search your history and press
+**Enter** to copy a clip and close the picker. Press **Ctrl + V** in your app to paste.
 
 ## A look inside
 
@@ -48,6 +49,12 @@ shortcuts nearby. This view shows the Code folder before any code clips are save
 ![Clipbord's empty Code folder with clipboard illustration, preview panel and keyboard shortcuts](docs/screenshots/empty-folder.png)
 
 ## Get started
+
+The current source is **1.1.1**, including provider presets, model discovery,
+custom model IDs and consistent list/grid spacing. The published installer below
+is **1.0.1** and predates AI support. Build the current source to use the newer
+features, or check [Releases](https://github.com/saptarshi-nxt/clipbord/releases)
+for a newer packaged version. The [user guide](docs/USER_GUIDE.md) documents 1.1.1.
 
 1. Download **[Clipbord-1.0.1-Setup.exe](https://github.com/saptarshi-nxt/clipbord/releases/download/v1.0.1/Clipbord-1.0.1-Setup.exe)** from the official release.
 2. Run the installer and open Clipbord. Installation is for the current Windows user.
@@ -71,6 +78,7 @@ to pause capture or quit. Run at login and start minimised are optional settings
 | :--- | :--- |
 | **Searchable history** | Capture text, images and file lists. Search saved text and recognised text from images. Repeated copies share one entry with a copy counter. |
 | **Automatic organisation** | Find links, code, colours, contacts, structured data and other content in automatic folders. Create your own folders and pin favourites. |
+| **Optional AI classification** | Presets for OpenAI, Anthropic, OpenRouter, Sarvam, Bedrock and Azure Foundry, plus custom/local endpoints. Fetch models, browse current zero-price OpenRouter entries or save custom model IDs. Text and screenshot sharing are separate opt-ins. |
 | **Readable code** | View syntax highlighting with automatic language detection, a language selector and optional line wrapping. Copy the original source unchanged. |
 | **Colour swatches** | Preview HEX, RGB and HSL values as actual colours, with a checkerboard for transparency. |
 | **Searchable screenshots** | Windows OCR extracts text from images in the background, using installed recognition languages. |
@@ -82,11 +90,46 @@ to pause capture or quit. Run at login and start minimised are optional settings
 | **Backup and restore** | Export and import clips, folders, snippets, settings and image files in a ZIP archive. |
 | **Desktop integration** | Dark and light themes, tray controls and optional startup at login. |
 
-## Your clipboard stays on your device
+## Local storage, optional AI sharing
 
 Clipbord has **no account, cloud sync or telemetry**. Clipboard history is stored
 locally in SQLite; image files live beside the database. Fonts and syntax
 highlighting are bundled with the app.
+
+### Optional AI classification
+
+Open **Settings → AI classification**, disabled by default. Choose a provider
+preset or custom/local endpoint, then enter its key. **Fetch models** discovers
+the live catalog; **Add custom model** saves a model ID in the current
+configuration. Model availability and API billing belong to the provider.
+
+OpenAI-compatible endpoints use the
+[OpenAI Chat Completions format](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
+while Anthropic uses its native Messages API. Models must return the requested
+classification JSON. Image classification also requires image input support.
+See the [provider setup guide](docs/USER_GUIDE.md#4-ai-classification) for endpoint,
+authentication, Bedrock/Foundry limitations and OpenRouter's free-model filter.
+
+Use **Test connection** to check the draft configuration with a synthetic sample,
+then **Save AI settings** to apply it. Enabling AI sends newly captured text to
+that provider. **Include screenshots and images** separately enables sending
+resized images. Existing history is not uploaded automatically; **Classify with AI**
+in a clip's preview submits that clip on demand.
+
+Requests run in the background. Invalid responses, network errors and rate limits
+keep local classification; request status is shown in Settings. Text is limited
+to its first 16 KB, and images are resized to at most 1280 pixels on their longest
+edge. Locked clips, file lists and likely text secrets are excluded. Secret
+detection is heuristic and cannot guarantee that an image or text is free of
+sensitive information. Your provider's data policies and charges apply.
+
+The API key is protected with Windows DPAPI for your current user account in
+`ai-settings.json`, separately from history. Neither the AI settings nor the key
+are included in ZIP history backups. Turning AI off stops new requests and
+discards pending results, but cannot recall content already sent.
+
+Use an HTTPS endpoint, or HTTP for a local loopback server. Standard base URLs
+such as `https://api.openai.com/v1` receive `/chat/completions` automatically.
 
 ```text
 %LOCALAPPDATA%\app.clipbord.desktop\
@@ -142,6 +185,7 @@ capture and other Windows integrations require the Tauri app.
 
 ```powershell
 npm test
+cargo test --manifest-path src-tauri/Cargo.toml
 npm run build
 npm run tauri build -- --bundles nsis
 ```
@@ -167,12 +211,14 @@ on demand when a code or data clip is opened.
 | `src/App.tsx` | App shell, history, previews, settings and snippets |
 | `src/components/StatsPane.tsx` | Statistics dashboard and type distribution |
 | `src/components/CodePreview.tsx` | Syntax highlighting and code controls |
+| `src/components/AiSettings.tsx` | Provider configuration, connection test and request status |
 | `src/lib/api.ts` | Typed frontend bridge to Rust commands |
 | `src/styles/` | App styling, themes and component styles |
 | `src-tauri/src/main.rs` | App setup, commands, tray and shortcuts |
 | `src-tauri/src/clipboard.rs` | Windows clipboard listener and read/write |
 | `src-tauri/src/store.rs` | SQLite schema, queries and history management |
 | `src-tauri/src/classify.rs` | Content classification and hashing |
+| `src-tauri/src/ai.rs` | Optional Chat Completions worker and Windows-protected credentials |
 | `src-tauri/src/ocr.rs` | Windows OCR integration |
 | `src-tauri/src/vault.rs` | Vault encryption and key derivation |
 | `src-tauri/src/transforms.rs` | Text transformations |

@@ -76,6 +76,8 @@
 .list-toolbar { padding: 0 var(--pad-panel) var(--sp-2); font-size: 11.5px; }
 /* Give the first row the same breathing room above it as on either side. */
 .clip-list { padding: var(--pad-panel) var(--pad-panel) var(--sp-3); gap: var(--gap-row); }
+/* Match the main history's row/grid gaps to its top and side inset. */
+.app-shell .clip-list { gap: var(--pad-panel); }
 .clip-row { padding: var(--pad-row); gap: 10px; border-radius: var(--radius); }
 .clip-icon { width: 28px; height: 28px; border-radius: var(--radius-sm); }
 .clip-thumb { width: 28px; height: 28px; border-radius: var(--radius-sm); }

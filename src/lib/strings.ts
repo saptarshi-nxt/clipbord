@@ -7,7 +7,7 @@ export const strings = {
   settings: 'Settings', stats: 'Statistics', welcomeTitle: 'Everything you copy. Right where you need it.',
   welcomeBody: 'Your clipboard has a memory now. Text, links, code and images, automatically organised on your device.',
   shortcutTitle: 'Your clipboard, one shortcut away.', shortcutBody: 'Press Ctrl + Shift + V in any app. Search, select and press Enter to paste.',
-  privacyTitle: 'Your clipboard belongs to you.', privacyBody: 'No account. No cloud. No telemetry. Your history stays on this Windows device. Pause recording whenever you like.',
+  privacyTitle: 'Your clipboard belongs to you.', privacyBody: 'Your history is saved on this device, with no account or telemetry. Optional AI classification sends content to a provider only when enabled in Settings. Pause recording whenever you like.',
   next: 'Continue', start: 'Start using Clipbord', back: 'Back', close: 'Close', minimize: 'Minimize', maximize: 'Maximize',
   allClips: 'All clips', preview: 'CLIP PREVIEW', nothingSelected: 'A closer look', selectPreview: 'Select a clip to see its content and details.',
   welcome: 'Welcome to Clipbord', loading: 'Opening your clipboard…', error: 'Clipbord could not open',

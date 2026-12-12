@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod backup;
+mod ai;
 mod classify;
 mod clipboard;
 mod model;
@@ -48,6 +49,7 @@ pub fn diag(msg: &str) {
 /// Process-wide application state.
 pub struct AppState {
     pub store: Store,
+    pub ai: ai::Service,
     pub vault: vault::Vault,
     pub paused: AtomicBool,
     /// App that owned the foreground when a capture happened.
@@ -130,6 +132,7 @@ fn ingest(app: &AppHandle, state: &AppState, cap: Capture) -> Result<Option<Clip
                 },
             };
             let (id, is_new) = state.store.insert_or_touch(&clip)?;
+            if is_new { queue_ai(app, state, id); }
             if !is_new && !s.skip_duplicates {
                 // Duplicates are still collapsed by hash; the copy count records the repeat.
             }
@@ -177,7 +180,8 @@ fn ingest(app: &AppHandle, state: &AppState, cap: Capture) -> Result<Option<Clip
                     None
                 },
             };
-            let (id, _) = state.store.insert_or_touch(&clip)?;
+            let (id, is_new) = state.store.insert_or_touch(&clip)?;
+            if is_new { queue_ai(app, state, id); }
             // OCR runs off-thread, after the row exists, so a large image never
             // stalls capturing and the result has a row to attach to.
             if ocr::available() {
@@ -234,7 +238,8 @@ fn ingest(app: &AppHandle, state: &AppState, cap: Capture) -> Result<Option<Clip
                             None
                         },
                     };
-                    let (id, _) = state.store.insert_or_touch(&clip)?;
+                    let (id, is_new) = state.store.insert_or_touch(&clip)?;
+                    if is_new { queue_ai(app, state, id); }
                     if ocr::available() {
                         spawn_ocr(app.clone(), id, file.clone());
                     }
@@ -279,6 +284,15 @@ fn ingest(app: &AppHandle, state: &AppState, cap: Capture) -> Result<Option<Clip
             let _ = app.emit("clips-changed", ());
             state.store.get(id)
         }
+    }
+}
+
+/// Queue a newly captured clip without waiting for a provider.
+fn queue_ai(app: &AppHandle, state: &AppState, id: i64) {
+    if let Ok(Some(clip)) = state.store.get(id) {
+        // Disabled AI, unsupported content and likely secrets remain local.
+        let _ = state.ai.enqueue(clip, false);
+        let _ = app.emit("ai-status-changed", ());
     }
 }
 
@@ -470,6 +484,36 @@ fn delete_folder(app: AppHandle, state: State<AppState>, id: String) -> Result<(
 #[tauri::command]
 fn get_settings(state: State<AppState>) -> Result<Settings, String> {
     state.store.settings()
+}
+
+#[tauri::command]
+fn ai_status(state: State<AppState>) -> Result<ai::Status, String> { state.ai.status() }
+
+#[tauri::command]
+async fn fetch_ai_models(app: AppHandle, update: ai::Update) -> Result<ai::ModelList, String> {
+    tauri::async_runtime::spawn_blocking(move || app.state::<AppState>().ai.models(update))
+        .await.map_err(|_| "Model discovery failed.".to_string())?
+}
+
+#[tauri::command]
+fn save_ai_settings(app: AppHandle, state: State<AppState>, update: ai::Update) -> Result<ai::Status, String> {
+    let status = state.ai.save(update)?;
+    let _ = app.emit("ai-status-changed", ());
+    Ok(status)
+}
+
+#[tauri::command]
+async fn test_ai_connection(app: AppHandle, update: ai::Update) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || app.state::<AppState>().ai.test(update))
+        .await.map_err(|_| "AI connection test failed.".to_string())?
+}
+
+#[tauri::command]
+fn classify_with_ai(app: AppHandle, state: State<AppState>, id: i64) -> Result<(), String> {
+    let clip = state.store.get(id)?.ok_or("Clip not found.")?;
+    state.ai.enqueue(clip, true)?;
+    let _ = app.emit("ai-status-changed", ());
+    Ok(())
 }
 
 #[tauri::command]
@@ -823,13 +867,16 @@ fn main() {
             let dir = win_dir(&handle)?;
             let store = Store::open(&dir)?;
             let settings = store.settings().unwrap_or_default();
+            let (ai, ai_jobs) = ai::Service::open(&dir)?;
 
             app.manage(AppState {
                 store,
+                ai,
                 vault: vault::Vault::with_salt_file(&dir),
                 paused: AtomicBool::new(!settings.record_enabled),
                 last_source: Mutex::new(None),
             });
+            ai::start(handle.clone(), ai_jobs);
 
             // Track which app owns the foreground so clips carry a source label.
             #[cfg(windows)]
@@ -1008,6 +1055,11 @@ fn main() {
             create_folder,
             delete_folder,
             get_settings,
+            ai_status,
+            fetch_ai_models,
+            save_ai_settings,
+            test_ai_connection,
+            classify_with_ai,
             save_settings,
             autostart_status,
             set_paused,

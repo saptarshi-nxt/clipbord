@@ -290,6 +290,30 @@ impl Store {
         Ok(())
     }
 
+    /// Preserve payload/hash identity and image rendering; never overwrite a
+    /// user's move, encryption or edit that occurred while a request was running.
+    pub fn apply_ai(&self, original: &Clip, folder: &str, title: Option<&str>) -> Result<bool, String> {
+        let kind = if original.kind == ClipKind::Image { ClipKind::Image } else {
+            match folder {
+                "links" => ClipKind::Link, "code" => ClipKind::Code,
+                "contacts" => ClipKind::Contact, "colours" => ClipKind::Colour,
+                "data" | "tables" => ClipKind::Data, _ => ClipKind::Text,
+            }
+        };
+        let preview = if original.kind == ClipKind::Image {
+            title.unwrap_or(&original.preview).to_string()
+        } else {
+            crate::classify::make_preview(kind, original.content.as_deref().unwrap_or(""), 180)
+        };
+        let conn = self.lock()?;
+        conn.execute(
+            "UPDATE clips SET folder=?1, kind=?2, preview=?3 WHERE id=?4 AND hash=?5
+             AND folder=?6 AND kind=?7 AND updated_at=?8 AND locked=0",
+            params![folder, kind.as_str(), preview, original.id, original.hash,
+                original.folder, original.kind.as_str(), original.updated_at],
+        ).map(|n| n > 0).map_err(|_| "Could not save AI classification.".into())
+    }
+
     pub fn bump_copy(&self, id: i64) -> Result<(), String> {
         let conn = self.lock()?;
         conn.execute("UPDATE clips SET copy_count = copy_count + 1 WHERE id = ?1", params![id])

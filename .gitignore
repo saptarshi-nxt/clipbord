@@ -56,3 +56,5 @@ secrets/
 signing/
 .env
 .env.*
+ai-settings.json
+ai-settings.json.tmp
